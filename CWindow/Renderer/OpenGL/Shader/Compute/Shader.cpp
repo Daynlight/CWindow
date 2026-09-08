@@ -1,8 +1,11 @@
+// CWindow
+// Copyright 2026 Daynlight
+// Licensed under the GNU General.
+// See LICENSE file for details.
+
+
+
 #include "Shader.h"
-
-
-
-
 
 
 
@@ -36,12 +39,7 @@ void CW::Renderer::ComputeShader::compile() noexcept {
 
 
 
-void CW::Renderer::ComputeShader::destroy() noexcept {
-  if (SSBO){
-    glDeleteBuffers(1, &SSBO);
-    SSBO = 0;
-  };
-    
+void CW::Renderer::ComputeShader::destroy() noexcept { 
   if(is_compiled){
     glDeleteProgram(compiledShader);
     compiledShader = 0;

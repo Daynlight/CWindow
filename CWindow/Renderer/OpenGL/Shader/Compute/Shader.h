@@ -1,3 +1,10 @@
+// CWindow
+// Copyright 2026 Daynlight
+// Licensed under the GNU General.
+// See LICENSE file for details.
+
+
+
 #pragma once 
 
 #include "glad/glad.h"
@@ -7,16 +14,13 @@
 #include <string>
 #include <cmath> 
 
-
-
-
+#include "../SSBO/Shader.h"
 
 
 
 namespace CW::Renderer{
 class ComputeShader{
 private:
-  GLuint SSBO;
   GLuint compiledShader;
   std::string compute_shader = "";
   
@@ -30,18 +34,9 @@ public:
   void compile() noexcept;
   void destroy() noexcept;
 
-  template<typename T>
-  void run(std::vector<T> data, unsigned int x, unsigned int y = 1, unsigned int z = 1) noexcept; 
-  
-  template<typename T>
-  std::vector<T> get() const noexcept;
-
+  void run(std::vector<CW::Renderer::GPUStore>& data, unsigned int x, unsigned int y = 1, unsigned int z = 1) noexcept;
 };
 };
-
-
-
-
 
 
 
