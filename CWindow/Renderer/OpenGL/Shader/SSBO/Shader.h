@@ -19,10 +19,10 @@
 namespace CW::Renderer{
 class GPUStore{
 private:
-  GLuint SSBO;
+  GLuint SSBO = 0;
   
   bool is_created = false;
-  unsigned int data_size = 0;
+  size_t data_size = 0;
   GLuint slot = 0;
 
 public:
@@ -47,10 +47,6 @@ public:
   void unbind() noexcept;
 };
 };
-
-
-
-
 
 
 

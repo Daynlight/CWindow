@@ -61,11 +61,8 @@ void CW::Renderer::GPUStore::create() noexcept{
 
 
 void CW::Renderer::GPUStore::destroy() noexcept {
-  if (is_created){
-    glBindBufferBase(GL_SHADER_STORAGE_BUFFER, slot, 0);
-    glDeleteBuffers(1, &SSBO);
-  };
-  
+  if(is_created) glDeleteBuffers(1, &SSBO);
+
   SSBO = 0;
   is_created = false;
   data_size = 0;
@@ -82,6 +79,13 @@ void CW::Renderer::GPUStore::bind(GLuint socket) noexcept{
 
 
 void CW::Renderer::GPUStore::unbind() noexcept{
-  glBindBufferBase(GL_SHADER_STORAGE_BUFFER, slot, 0);
+  if(is_created){
+    GLint current = 0;
+    glGetIntegeri_v(GL_SHADER_STORAGE_BUFFER_BINDING, slot, &current);
+
+    if(static_cast<GLuint>(current) == SSBO)
+      glBindBufferBase(GL_SHADER_STORAGE_BUFFER, slot, 0);
+  };
+  
   slot = 0;
 };
