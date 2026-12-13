@@ -18,13 +18,17 @@
 namespace CW::Renderer{
 class Uniform{
 private:
-  GLuint UBO;
+  GLuint UBO = 0;
   CW::Renderer::Shared::UniformData uniform_data;
   
 public:
   Uniform();
   ~Uniform();
-
+  Uniform(const Uniform& second) noexcept;
+  Uniform& operator=(const Uniform& second) noexcept;
+  Uniform(Uniform&& second) noexcept;
+  Uniform& operator=(Uniform&& second) noexcept;
+  
   void compile();
   void destroy();
 

@@ -11,7 +11,7 @@
 namespace CW::Renderer{
 class Texture{
 private:
-  GLuint texture;
+  GLuint texture = 0;
   bool is_compiled = false;
   TextureData data = TextureData();
   GLint min_filter = GL_LINEAR; 

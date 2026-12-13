@@ -14,7 +14,15 @@ set(tests_src
   Unit/Renderer/Shared/Mesh/MeshDataTests.cpp
   Unit/Renderer/Shared/Uniform/UniformDataRecord.cpp
   Unit/Renderer/Shared/Uniform/UniformData.cpp
+  Unit/Renderer/Shared/Texture/TextureTests.cpp
+  Unit/Renderer/OpenGL/RendererContext.cpp
   Unit/Renderer/OpenGL/Mesh/MeshTests.cpp
+  Unit/Renderer/OpenGL/Shader/Compute/ComputeShaderTests.cpp
+  Unit/Renderer/OpenGL/Shader/SSBO/SSBOShaderTests.cpp
+  Unit/Renderer/OpenGL/Shader/Shader/ShaderTests.cpp
+  Unit/Renderer/OpenGL/Texture/TextureTests.cpp
+  Unit/Renderer/OpenGL/Uniform/UniformTests.cpp
+  Unit/Renderer/OpenGL/FrameBuffer/FrameBufferTests.cpp
 )
 
 add_executable(unit_tests ${tests_src})

@@ -19,6 +19,45 @@ CW::Renderer::Uniform::~Uniform() {
 
 
 
+CW::Renderer::Uniform::Uniform(const Uniform& second) noexcept
+  : uniform_data(second.uniform_data) {};
+
+
+
+CW::Renderer::Uniform& CW::Renderer::Uniform::operator=(const Uniform& second) noexcept {
+  if(this == &second) return *this;
+
+  destroy();
+  uniform_data = second.uniform_data;
+
+  return *this;
+};
+
+
+
+CW::Renderer::Uniform::Uniform(Uniform&& second) noexcept
+  : UBO(second.UBO),
+    uniform_data(std::move(second.uniform_data)) {
+  second.UBO = 0;
+};
+
+
+
+CW::Renderer::Uniform& CW::Renderer::Uniform::operator=(Uniform&& second) noexcept {
+  if(this == &second) return *this;
+
+  destroy();
+
+  UBO = second.UBO;
+  uniform_data = std::move(second.uniform_data);
+
+  second.UBO = 0;
+
+  return *this;
+};
+
+
+
 void CW::Renderer::Uniform::compile() {
   if(UBO) 
     destroy();
