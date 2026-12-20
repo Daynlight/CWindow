@@ -1,4 +1,5 @@
 build/
+build-debug/
 bin/
 output/
 .vscode/
@@ -6,3 +7,8 @@ output/
 *.ipynb
 
 vendor/
+Testing/
+
+*~
+~*
+*.sw*

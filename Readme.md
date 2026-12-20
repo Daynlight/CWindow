@@ -153,7 +153,7 @@ swapping window etc. Good to use in simple project or just learning shaders and 
 ```
 ### 6. Run Tests
 ```bash
-cmake -S . -B build/ -G Ninja && cmake --build build/ && ./build/Tests/unit_tests
+  cmake -S . -B build/ -G Ninja && cmake --build build/ && ./build/Tests/unit_tests
 ```
 
 
