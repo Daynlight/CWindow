@@ -14,17 +14,23 @@
 #include <unordered_map>
 
 namespace CW::Gui {
-class Gui : public iGui{
+class Gui : public iGui {
 private:
   CW::Renderer::iRenderer *renderer;
   std::function<void(std::function<void()> render_windows)> workspace;
   std::unordered_map<std::string, CW::Gui::GuiWindow> windows;
 
 public:
-  Gui(CW::Renderer::iRenderer *renderer,
-    std::function<void(ImGuiIO& io)> style = [](ImGuiIO& io){});
+  Gui(CW::Renderer::iRenderer *renderer, std::function<void(ImGuiIO& io)> style = [](ImGuiIO& io){});
   ~Gui();
+
+public:
+  Gui(const Gui& second) = delete;
+  Gui& operator=(const Gui& second) = delete;
+  Gui(Gui&& second) = delete;
+  Gui& operator=(Gui&& second) = delete;
     
+public:
   void setDefaultDockingWorkspace() noexcept override;
   void setWorkspace(std::function<void(std::function<void()> render_windows)> new_workspace) noexcept override;
 

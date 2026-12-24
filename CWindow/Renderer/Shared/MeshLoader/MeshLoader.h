@@ -42,7 +42,7 @@ class MeshLoader{
     );
 
     if (!scene || !scene->mRootNode){
-      printf("Can't open file %s\b", path);
+      printf("Can't open file %s\n", path.c_str());
       return;
     };
 
@@ -191,8 +191,9 @@ class MeshLoader{
       material.emission_color = glm::vec3(emi_color.r, emi_color.g, emi_color.b);
     }
 
-    float emi_strength = 1.0f;
-    material.emission_strength = emi_strength;
+    material.emission_strength = material.emission_color != glm::vec3(0.0f) ? 1.0f : 0.0f;
+
+    float emi_strength = 0.0f;
     if (mat->Get(AI_MATKEY_EMISSIVE_INTENSITY, emi_strength) == AI_SUCCESS)
     {
       material.emission_strength = emi_strength;

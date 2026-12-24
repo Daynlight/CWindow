@@ -21,7 +21,7 @@
 namespace CW::Renderer{
 class ComputeShader{
 private:
-  GLuint compiledShader;
+  GLuint compiledShader = 0;
   std::string compute_shader = "";
   
   bool is_compiled = false;

@@ -8,5 +8,5 @@ CW::Gui::GuiWindow::GuiWindow(const std::function<void(CW::Renderer::iRenderer *
       onDestroy(onDestroy) {};
 
 CW::Gui::GuiWindow::~GuiWindow() noexcept {
-  onDestroy();
+  if(onDestroy) onDestroy();
 };

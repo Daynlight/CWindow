@@ -2,12 +2,10 @@
 
 
 
-
-
-
-
 CW::Renderer::FreeCamera3D::FreeCamera3D(CW::Renderer::Renderer* renderer, glm::vec3 position, glm::vec3 direction) 
-  :position(position), direction(direction){
+  :position(position), direction(direction) {
+  yaw = glm::degrees(std::atan2(this->direction.z, this->direction.x));
+  pitch = glm::clamp(glm::degrees(std::asin(this->direction.y)), -89.0f, 89.0f);
   resetMouse();
 };
 
@@ -50,7 +48,9 @@ glm::mat4 CW::Renderer::FreeCamera3D::transformation(CW::Renderer::Renderer* ren
 
 void CW::Renderer::FreeCamera3D::event(CW::Renderer::Renderer* renderer) {
   float velocity = 1.1f * renderer->getWindowData()->delta_time;
-  glm::vec3 right = glm::normalize(glm::cross(direction, glm::vec3(0, 1, 0)));
+  glm::vec3 right = glm::cross(direction, glm::vec3(0, 1, 0));
+  right = glm::length(right) < 1e-6f ? glm::vec3(1, 0, 0) : glm::normalize(right);
+
 
   if(renderer->getInputData()->is_key_down("W")) position += direction * velocity;
   if(renderer->getInputData()->is_key_down("S")) position -= direction * velocity;
@@ -73,3 +73,4 @@ void CW::Renderer::FreeCamera3D::event(CW::Renderer::Renderer* renderer) {
 void CW::Renderer::FreeCamera3D::resetMouse(){
   mouse_is_active = false;
 };
+

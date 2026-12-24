@@ -27,21 +27,19 @@ CW::Renderer::Texture::~Texture() {
 
 
 CW::Renderer::Texture::Texture(const Texture &second) noexcept
-  : texture(second.texture),
-    is_compiled(second.is_compiled),
-    data(second.data),
-    min_filter(second.min_filter), 
-    max_filter(second.max_filter){};
+  : data(second.data),
+    min_filter(second.min_filter),
+    max_filter(second.max_filter) {};
 
 
 
 CW::Renderer::Texture &CW::Renderer::Texture::operator=(const Texture &second) noexcept{
   if(this == &second) return *this;
 
-  texture = second.texture;
-  is_compiled = second.is_compiled;
+  destroy();
+
   data = second.data;
-  min_filter = second.min_filter; 
+  min_filter = second.min_filter;
   max_filter = second.max_filter;
 
   return *this;
@@ -67,16 +65,18 @@ CW::Renderer::Texture::Texture(Texture &&second) noexcept
 CW::Renderer::Texture &CW::Renderer::Texture::operator=(Texture &&second) noexcept{
   if(this == &second) return *this;
 
-  texture = std::move(second.texture);
-  is_compiled = std::move(second.is_compiled);
+  destroy();
+
+  texture = second.texture;
+  is_compiled = second.is_compiled;
   data = std::move(second.data);
-  min_filter = std::move(second.min_filter); 
-  max_filter = std::move(second.max_filter);
+  min_filter = second.min_filter;
+  max_filter = second.max_filter;
 
   second.texture = 0;
   second.data = TextureData();
   second.is_compiled = false;
-  second.min_filter = GL_LINEAR; 
+  second.min_filter = GL_LINEAR;
   second.max_filter = GL_LINEAR;
 
   return *this;
@@ -96,6 +96,7 @@ void CW::Renderer::Texture::compile(TextureData data, GLint min_filter, GLint ma
 
 
 void CW::Renderer::Texture::compile() {
+  destroy();
 
   glGenTextures(1, &texture);
   glBindTexture(GL_TEXTURE_2D, texture);
@@ -118,9 +119,10 @@ void CW::Renderer::Texture::compile() {
 void CW::Renderer::Texture::destroy(){
   if(is_compiled)
     glDeleteTextures(1, &texture);
-  
+
+  texture = 0;
   is_compiled = false;
-}
+};
 
 
 

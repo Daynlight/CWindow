@@ -22,8 +22,6 @@
 
 
 
-CW::Renderer::Renderer renderer;
-
 CW::Renderer::Shared::MeshData createMeshData() {
   CW::Renderer::Shared::MeshData data;
 

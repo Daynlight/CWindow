@@ -20,10 +20,10 @@ struct WindowData{
   float delta_time = 0.0f;
   bool is_cursor_visible = true;
   bool is_cursor_on = true;
-  unsigned int width;
-  unsigned int height;
-  unsigned int x;
-  unsigned int y;
+  unsigned int width = 0;
+  unsigned int height = 0;
+  unsigned int x = 0;
+  unsigned int y = 0;
   std::string icon;
 };
 };
