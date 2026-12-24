@@ -1,12 +1,24 @@
+// CWindow
+// Copyright 2026 Daynlight
+// Licensed under the GNU General.
+// See LICENSE file for details.
+
+
+
 #include "Mesh.h"
 
 
 
-
-
-
-
+// =============================
+// ======= Constructors ========
+// =============================
+// core
 CW::Renderer::Mesh::Mesh() noexcept {};
+
+
+
+CW::Renderer::Mesh::Mesh(const CW::Renderer::Shared::MeshData& mesh_data) noexcept 
+  : mesh_data(mesh_data) {};
 
 
 
@@ -16,173 +28,101 @@ CW::Renderer::Mesh::~Mesh() noexcept {
 
 
 
-void CW::Renderer::Mesh::generateCullingBox(const std::vector<GLfloat>& data, const unsigned int dimension){
-  if(dimension == 0) throw std::runtime_error("CW::Renderer::Mesh::generateCullingBox: dimension == 0, no data to calculate");
+// copy
+CW::Renderer::Mesh::Mesh(const Mesh& second) noexcept
+  : mesh_data(second.mesh_data) {};
+
+
+
+CW::Renderer::Mesh& CW::Renderer::Mesh::operator=(const Mesh& second) noexcept {
+  if (this == &second) return *this; 
   
-  std::vector<GLfloat> vertex_max;
-  vertex_max.reserve(dimension);
-  std::vector<GLfloat> vertex_min;
-  vertex_min.reserve(dimension);
-  
-  for(unsigned int i = 0; i < dimension; i++){
-    vertex_max.emplace_back(data[i]);
-    vertex_min.emplace_back(data[i]);
-  };
+  this->destroy(); 
 
-  for(unsigned int i = 1; i < data.size() / dimension; i++){
-    for(unsigned int j = 0; j < dimension; j++){
-      if(vertex_max[j] < data[dimension * i + j])
-        vertex_max[j] = data[dimension * i + j];
-      if(vertex_min[j] > data[dimension * i + j])
-        vertex_min[j] = data[dimension * i + j];
-    };
-  };
+  this->VAO = 0;
+  this->VBO = 0;
+  this->EBO = 0;
+  this->is_compiled = false;
+  mesh_data = second.mesh_data;
 
-  culling_box[0] = vertex_min;
-  culling_box[1] = vertex_max;
-  culling_box_exists = true;
+  return *this;
 };
 
 
 
-std::vector<unsigned int> CW::Renderer::Mesh::getDataRegisterLayouts() const noexcept {
-  std::vector<unsigned int> keys;
-
-  keys.reserve(dataRegister.size());
-  for (const std::pair<const unsigned int, MeshData> &pair : dataRegister)
-      keys.emplace_back(pair.first);
-
-  std::sort(keys.begin(), keys.end());
-
-  return keys;
+// move
+CW::Renderer::Mesh::Mesh(Mesh&& second) noexcept 
+  : VAO(std::move(second.VAO)), VBO(std::move(second.VBO)), 
+    EBO(std::move(second.EBO)), is_compiled(std::move(second.is_compiled)),
+    mesh_data(std::move(second.mesh_data)), mesh_data_version(std::move(second.mesh_data_version)) {
+  second.VAO = 0;
+  second.VBO = 0;
+  second.EBO = 0;
+  second.is_compiled = false;
+  second.mesh_data_version = -1;
 };
 
 
 
-std::vector<char> CW::Renderer::Mesh::generateDataBuffer(const std::vector<unsigned int>& keys, const unsigned int total_size, const unsigned int total_points) const noexcept {
-  std::vector<char> bufferData(total_size);
+CW::Renderer::Mesh& CW::Renderer::Mesh::operator=(Mesh&& second) noexcept {
+  if (this == &second) return *this;
+    
+  this->destroy(); 
 
-  unsigned int dstOffset = 0;
+  this->VAO = std::move(second.VAO);
+  this->VBO = std::move(second.VBO);
+  this->EBO = std::move(second.EBO);
+  this->is_compiled = std::move(second.is_compiled);
+  this->mesh_data = std::move(second.mesh_data);
+  this->mesh_data_version = std::move(second.mesh_data_version);
 
-  for (unsigned int i = 0; i < total_points; ++i) {
-    for (unsigned int k = 0; k < keys.size(); ++k) {
-      const CW::Renderer::MeshData& md = dataRegister.at(keys[k]);
-      const unsigned int elementSize = md.getDimension() * md.getSizeOfElement();
-      const unsigned int srcOffset = i * elementSize;
+  second.VAO = 0;
+  second.VBO = 0;
+  second.EBO = 0;
+  second.is_compiled = false;
+  second.mesh_data_version = -1;
 
-      std::memcpy(bufferData.data() + dstOffset, md.getRawData() + srcOffset, elementSize);
-
-      dstOffset += elementSize;
-    };
-  };
-
-  return bufferData;
+  return *this;
 };
 
 
 
-void CW::Renderer::Mesh::genBuffers(const std::vector<char>& bufferData) noexcept {
-  glGenVertexArrays(1, &VAO);
-  glGenBuffers(1, &VBO);
-  glGenBuffers(1, &EBO);
-
-  glBindVertexArray(VAO);
-  
-  glBindBuffer(GL_ARRAY_BUFFER, VBO);
-  glBufferData(GL_ARRAY_BUFFER, bufferData.size() * sizeof(char), bufferData.data(), GL_STATIC_DRAW);
-  glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
-  glBufferData(GL_ELEMENT_ARRAY_BUFFER, indices.size() * sizeof(GLuint), indices.data(), GL_STATIC_DRAW);
-};
-
-
-
-void CW::Renderer::Mesh::setDataPositions(const std::vector<unsigned int>& keys, const unsigned int line_size) const noexcept {
-  unsigned int offset = 0;
-
-  for(unsigned int k = 0; k < keys.size(); k++){
-    const CW::Renderer::MeshData& data = dataRegister.at(keys[k]);
-    glVertexAttribPointer(keys[k], data.getDimension(), data.getType(), GL_FALSE, line_size, (GLvoid*)(offset * sizeof(char)));
-    glEnableVertexAttribArray(keys[k]);
-    offset += data.getDimension() * data.getSizeOfElement();
-  };
-};
-
-
-
-void CW::Renderer::Mesh::closeBuffers() const noexcept {
-  glBindVertexArray(0);
-  glBindBuffer(GL_ARRAY_BUFFER, 0);
-  glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
-};
-
-
-
-void CW::Renderer::Mesh::addVertices(const std::vector<GLfloat>& vertices, const unsigned int dimension, const unsigned int layout){
-  if(dimension == 0) throw std::runtime_error("CW::Renderer::Mesh::addVertices: dimension == 0, no data to add");
-  culling_box_exists = false;
-
-  setData<GLfloat>(vertices, dimension, layout, GL_FLOAT);
-  generateCullingBox(vertices, dimension);
-  
+// =============================
+// ======= Data Control ========
+// =============================
+void CW::Renderer::Mesh::setMeshData(const CW::Renderer::Shared::MeshData& mesh_data) noexcept {
+  this->mesh_data = mesh_data;
   is_compiled = false;
 };
 
 
 
-void CW::Renderer::Mesh::addIndices(const std::vector<unsigned int>& indices) noexcept {
-  this->indices = indices;
-
-  is_compiled = false;
+const CW::Renderer::Shared::MeshData& CW::Renderer::Mesh::getMeshData() const noexcept{
+  return mesh_data;
 };
 
 
 
-void CW::Renderer::Mesh::removeData(const unsigned int layout) noexcept {
-  this->dataRegister.erase(layout);
-};
+void CW::Renderer::Mesh::compile() noexcept {
+  if(is_compiled && mesh_data.getVersion() == mesh_data_version) return;
+  if(VAO || VBO || EBO) destroy();
 
-
-
-void CW::Renderer::Mesh::clearData() noexcept {
-  this->dataRegister.clear();
-};
-
-
-
-bool CW::Renderer::Mesh::getCullingBoxExists() const noexcept {
-  return culling_box_exists;
-};
-
-
-
-std::array<std::vector<GLfloat>, 2> CW::Renderer::Mesh::getCullingBox() const noexcept {
-  return culling_box;
-};
-
-
-
-void CW::Renderer::Mesh::compile() {
-  if (is_compiled) destroy();
-  if(indices.size() == 0) throw std::runtime_error("CW::Renderer::Mesh::compile: indices.size() == 0, no data to create mesh");
-
-  unsigned int line_size = 0;
-  unsigned int total_size = 0;
-  
-  for(const std::pair<const unsigned int, MeshData>& el : dataRegister){
-    line_size += el.second.getDimension() * el.second.getSizeOfElement();
-    total_size += el.second.getSize();
+  try{
+    mesh_data.generateBuffer();
+  }
+  catch(const std::runtime_error& e){
+    printf("CW::Renderer::Mesh::compile() noexcept -> %s\n", e.what());
+    return;
   };
 
-  if(line_size == 0) throw std::runtime_error("CW::Renderer::Mesh::compile: line_size == 0 no data to add");
-  const unsigned int total_points = total_size / line_size;
-      
-  const std::vector<unsigned int> keys = getDataRegisterLayouts();
-  const std::vector<char> bufferData = generateDataBuffer(keys, total_size, total_points);
+  const std::vector<unsigned int>& keys = mesh_data.getDataRegisterLayouts();
+  size_t line_size = mesh_data.getLineSize();
 
-  genBuffers(bufferData);
+  genBuffers(mesh_data.getDataBuffer());
   setDataPositions(keys, line_size);
   closeBuffers();
 
+  mesh_data_version = mesh_data.getVersion();
   is_compiled = true;
 };
 
@@ -197,17 +137,58 @@ void CW::Renderer::Mesh::destroy() noexcept {
   EBO = 0;
 
   is_compiled = false;
+  mesh_data_version = -1;
 };
 
 
 
-void CW::Renderer::Mesh::render() noexcept {
-  if(!is_compiled && indices.size() != 0 && !dataRegister.empty()) 
+void CW::Renderer::Mesh::render(CW::Renderer::Shared::RenderType type) noexcept {
+  if(!is_compiled || mesh_data.getVersion() != mesh_data_version) 
     compile();
 
   if(VAO != 0){
     glBindVertexArray(VAO);
-    glDrawElements(GL_TRIANGLES, indices.size(), GL_UNSIGNED_INT, 0);
+    glDrawElements(RenderTypeToOpenGL(type), mesh_data.getIndices().size(), GL_UNSIGNED_INT, 0);
     glBindVertexArray(0);
+  };
+};
+
+
+
+// =============================
+// ========== Helpers ==========
+// =============================
+void CW::Renderer::Mesh::genBuffers(const std::vector<char>& bufferData) noexcept {
+  glGenVertexArrays(1, &VAO);
+  glGenBuffers(1, &VBO);
+  glGenBuffers(1, &EBO);
+
+  glBindVertexArray(VAO);
+  
+  glBindBuffer(GL_ARRAY_BUFFER, VBO);
+  glBufferData(GL_ARRAY_BUFFER, bufferData.size() * sizeof(char), bufferData.data(), GL_STATIC_DRAW);
+  glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
+  glBufferData(GL_ELEMENT_ARRAY_BUFFER, mesh_data.getIndices().size() * sizeof(GLuint), mesh_data.getIndices().data(), GL_STATIC_DRAW);
+};
+
+
+
+void CW::Renderer::Mesh::closeBuffers() const noexcept {
+  glBindVertexArray(0);
+  glBindBuffer(GL_ARRAY_BUFFER, 0);
+  glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
+};
+
+
+
+void CW::Renderer::Mesh::setDataPositions(const std::vector<unsigned int>& keys, const unsigned int line_size) const noexcept {
+  unsigned int offset = 0;
+
+  const std::unordered_map<unsigned int, CW::Renderer::Shared::MeshDataRecord>& reg = mesh_data.getDataRegister();
+  for(unsigned int k = 0; k < keys.size(); k++){
+    const CW::Renderer::Shared::MeshDataRecord& data = reg.at(keys[k]);
+    glVertexAttribPointer(keys[k], data.getDimension(), CW::Renderer::TypeToOpenGL(data.getType()), GL_FALSE, line_size, (GLvoid*)(offset * sizeof(char)));
+    glEnableVertexAttribArray(keys[k]);
+    offset += data.getDimension() * data.getSizeOfElement();
   };
 };

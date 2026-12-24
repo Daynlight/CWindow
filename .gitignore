@@ -1,6 +1,14 @@
 build/
+build-debug/
 bin/
 output/
 .vscode/
 *.ini
 *.ipynb
+
+vendor/
+Testing/
+
+*~
+~*
+*.sw*

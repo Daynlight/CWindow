@@ -1,34 +1,34 @@
+// CWindow
+// Copyright 2026 Daynlight
+// Licensed under the GNU General.
+// See LICENSE file for details.
+
+
+
 #pragma once
-#include "Macro.h"
-#include "../iRenderer.h"
+#include "../../Macro.h"
+#include "../Interface/iRenderer.h"
 
+#include "../Shared/Data/WindowData.h"
+#include "../Shared/Data/InputData.h"
+#include "../Shared/Material/PBRMaterial.h"
+#include "../Shared/MeshLoader/MeshLoader.h"
+#include "../Shared/Texture/TextureLoader.h"
+
+#include "Framebuffer/Framebuffer.h"
 #include "Mesh/Mesh.h"
-
 #include "Shader/Shader/Shader.h"
 #include "Shader/Compute/Shader.h"
-
+#include "Shader/SSBO/Shader.h"
 #include "Uniform/Uniform.h"
-
 #include "Texture/Texture.h"
 
-#include "Texture/TextureLoader.h"
-
-#include "../Data/WindowData.h"
-#include "../Data/InputData.h"
-
 #include "glad/glad.h"
-
-#include "../../Material/PBRMaterial.h"
-#include "../../MeshLoader/MeshLoader.h"
 
 #include <vector>
 #include <stdexcept>
 #include <functional>
 #include <chrono>
-
-
-
-
 
 
 
@@ -41,10 +41,13 @@ private:
   bool windowless = false;
   WindowData windowData;
   InputData inputData;
-  
+  static inline double scroll_x = 0.0f, scroll_y = 0.0f;
+
 public:
   Renderer(bool windowless = false);
   ~Renderer();
+  Renderer(const Renderer&) = delete;
+  Renderer& operator=(const Renderer&) = delete;
 
   const WindowData* getWindowData();
   const InputData* getInputData();
@@ -70,6 +73,5 @@ public:
   void setCursorVisibility(bool visible);
   void setCursorOn(bool on);
   void close();
-  
 };
 };

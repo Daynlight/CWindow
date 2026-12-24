@@ -1,9 +1,8 @@
-#include "Renderer.h"
-#include "Gui.h"
+#include "CWindow/Renderer/OpenGL/Renderer.h"
+#include "CWindow/Gui/OpenGL/Gui.h"
 #include "Shaders.h"
 #define GLM_ENABLE_EXPERIMENTAL
-#include "../vendor/glm/glm/gtx/euler_angles.hpp"
-
+#include "glm/gtx/euler_angles.hpp"
 
 
 int main(){
@@ -11,12 +10,13 @@ int main(){
   window.setWindowTitle("Rotating Square");
 
   CW::Renderer::Shader shader(Shader::vertex, Shader::fragment);
+  CW::Renderer::Shared::UniformData uniform_data;
   CW::Renderer::Uniform uniform;
 
   shader.getUniforms().emplace_back(&uniform);
 
   
-  CW::Renderer::Mesh square;
+  CW::Renderer::Shared::MeshData square;
 
   std::vector<GLfloat> vertices({
     -1.0f,  1.0f, -1.0f, 1.0f,
@@ -59,9 +59,10 @@ int main(){
     1.0f, 1.0f, 0.0f,
   };
 
-  square.setData<GLfloat>(colors, 3, 1, GL_FLOAT);
+  square.setData<float>(colors, 3, 1, CW::Renderer::Shared::MeshDataType::Float);
 
   float time = 0.0f;
+  CW::Renderer::Mesh square_mesh(square);
 
   while(!window.getWindowData()->should_close){
     window.beginFrame();
@@ -70,10 +71,11 @@ int main(){
     glm::mat4 transformation;
     transformation = glm::eulerAngleXYZ(10.0f, time, 0.0f);
     transformation = glm::scale(transformation, glm::vec3(0.2f));
-    uniform["transformation"]->set<glm::mat4>(transformation);
+    uniform_data.at("transformation").set<glm::mat4>(transformation);
+    uniform.setUniformData(uniform_data);
 
     shader.bind();
-    square.render();
+    square_mesh.render();
     shader.unbind();
 
     window.windowEvents();

@@ -1,9 +1,9 @@
-#include "Renderer.h"
+#include "CWindow/Renderer/OpenGL/Renderer.h"
 #include "Shaders.h"
 #include "Mesh.h"
-#include "FreeCamera/FreeCamera3D.h"
+#include "CWindow/Renderer/OpenGL/FreeCamera/FreeCamera3D.h"
 #define GLM_ENABLE_EXPERIMENTAL
-#include "../vendor/glm/glm/gtx/euler_angles.hpp"
+#include "glm/gtx/euler_angles.hpp"
 
 
 
@@ -20,14 +20,16 @@ int main(){
 
   shader.getUniforms().emplace_back(&uniform);
 
-  CW::Renderer::Mesh square;
+  CW::Renderer::Shared::MeshData square;
   square.addVertices(Mesh::vertices, 4, 0);
   square.addIndices(Mesh::indicies);
-  square.setData<GLfloat>(Mesh::colors, 3, 1, GL_FLOAT);
+  square.setData<float>(Mesh::colors, 3, 1, CW::Renderer::Shared::MeshDataType::Float);
 
   float time = 0.0f;
   float cursor_visible_lock = 0.0f;
   bool cursor_lock = true;
+
+  CW::Renderer::Mesh square_mesh(square);
 
   while(!window.getWindowData()->should_close){
     window.beginFrame();
@@ -38,7 +40,9 @@ int main(){
     model = model * glm::eulerAngleXYZ(0.0f, time, 0.0f);
     model = glm::scale(model, glm::vec3(0.1f));
     glm::mat4 mvp = camera.transformation(&window) * model;
-    uniform["transformation"]->set<glm::mat4>(mvp);
+    CW::Renderer::Shared::UniformData uniform_data;
+    uniform_data.at("transformation").set<glm::mat4>(mvp);
+    uniform.setUniformData(uniform_data);
 
 
     if(cursor_lock) window.setCursorOn(true);
@@ -55,7 +59,7 @@ int main(){
 
 
     shader.bind();
-    square.render();
+    square_mesh.render();
     shader.unbind();
 
     window.windowEvents();
