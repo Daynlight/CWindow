@@ -7,7 +7,6 @@
 
 #include "Renderer.h"
 #include "stb_image.h"
-static double scroll_x, scroll_y;
 
 
 
@@ -173,7 +172,7 @@ void CW::Renderer::Renderer::windowEvents() {
 
   glfwGetFramebufferSize(window, &width, &height);
   glfwGetWindowPos(window, &x, &y);
-  glViewport(0, 0, windowData.width, windowData.height);
+  glViewport(0, 0, width, height);
   
   if(!windowData.should_close) windowData.should_close = glfwWindowShouldClose(window);
   

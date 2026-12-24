@@ -92,7 +92,8 @@ TEST(GuiWindowDestructor, RunsDestroyCallbackOnce) {
 };
 
 TEST(GuiWindowDestructor, DefaultConstructedWindowCanBeDestroyed) {
-  // runs in a child process, an uncaught exception in the destructor would otherwise kill the whole test binary
+  GTEST_FLAG_SET(death_test_style, "threadsafe");
+
   EXPECT_EXIT({
     { CW::Gui::GuiWindow window; }
     ::_exit(0);

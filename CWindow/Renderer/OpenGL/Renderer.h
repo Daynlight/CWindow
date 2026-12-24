@@ -41,10 +41,13 @@ private:
   bool windowless = false;
   WindowData windowData;
   InputData inputData;
-  
+  static inline double scroll_x = 0.0f, scroll_y = 0.0f;
+
 public:
   Renderer(bool windowless = false);
   ~Renderer();
+  Renderer(const Renderer&) = delete;
+  Renderer& operator=(const Renderer&) = delete;
 
   const WindowData* getWindowData();
   const InputData* getInputData();

@@ -14,6 +14,9 @@
 namespace CW::Gui {
 class iGui{
 public:
+  virtual ~iGui() = default;
+
+public:
   virtual void render() const = 0;
   virtual void setDefaultDockingWorkspace() noexcept = 0;
   virtual void addWindow(const std::string& name, const CW::Gui::GuiWindow& window) noexcept = 0;

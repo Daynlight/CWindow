@@ -6,7 +6,6 @@
 
 
 #include "Renderer.h"
-static double scroll_x, scroll_y;
 
 
 

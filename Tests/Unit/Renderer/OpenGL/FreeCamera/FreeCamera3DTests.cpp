@@ -114,22 +114,26 @@ TEST(FreeCamera3DConstructor, HasDefaultSensitivity) {
 TEST(FreeCamera3DRotate, AddsScaledOffsetsToYawAndPitch) {
   RendererStateGuard guard;
   CW::Renderer::FreeCamera3D camera(&renderer);
+  const float start_yaw = camera.yaw;
+  const float start_pitch = camera.pitch;
 
   camera.rotate(10.0f, 20.0f);
 
-  EXPECT_NEAR(camera.yaw, 1.0f, eps);
-  EXPECT_NEAR(camera.pitch, 2.0f, eps);
+  EXPECT_NEAR(camera.yaw, start_yaw + 1.0f, eps);
+  EXPECT_NEAR(camera.pitch, start_pitch + 2.0f, eps);
 };
 
 TEST(FreeCamera3DRotate, AccumulatesAcrossCalls) {
   RendererStateGuard guard;
   CW::Renderer::FreeCamera3D camera(&renderer);
+  const float start_yaw = camera.yaw;
+  const float start_pitch = camera.pitch;
 
   camera.rotate(10.0f, 10.0f);
   camera.rotate(10.0f, 10.0f);
 
-  EXPECT_NEAR(camera.yaw, 2.0f, eps);
-  EXPECT_NEAR(camera.pitch, 2.0f, eps);
+  EXPECT_NEAR(camera.yaw, start_yaw + 2.0f, eps);
+  EXPECT_NEAR(camera.pitch, start_pitch + 2.0f, eps);
 };
 
 TEST(FreeCamera3DRotate, ClampsPitchLookingUp) {
@@ -153,10 +157,11 @@ TEST(FreeCamera3DRotate, ClampsPitchLookingDown) {
 TEST(FreeCamera3DRotate, DoesNotClampYaw) {
   RendererStateGuard guard;
   CW::Renderer::FreeCamera3D camera(&renderer);
+  const float start_yaw = camera.yaw;
 
   camera.rotate(10000.0f, 0.0f);
 
-  EXPECT_NEAR(camera.yaw, 1000.0f, 1e-2f);
+  EXPECT_NEAR(camera.yaw, start_yaw + 1000.0f, 1e-2f);
 };
 
 TEST(FreeCamera3DRotate, KeepsDirectionNormalized) {
@@ -432,13 +437,15 @@ TEST(FreeCamera3DEvent, LookingStraightUpDoesNotProduceNaN) {
 TEST(FreeCamera3DEvent, FirstEventDoesNotRotate) {
   RendererStateGuard guard;
   CW::Renderer::FreeCamera3D camera(&renderer);
+  const float start_yaw = camera.yaw;
+  const float start_pitch = camera.pitch;
 
   renderer.inputData.mouse_x = 500;
   renderer.inputData.mouse_y = 300;
   camera.event(&renderer);
 
-  EXPECT_FLOAT_EQ(camera.yaw, 0.0f);
-  EXPECT_FLOAT_EQ(camera.pitch, 0.0f);
+  EXPECT_FLOAT_EQ(camera.yaw, start_yaw);
+  EXPECT_FLOAT_EQ(camera.pitch, start_pitch);
 };
 
 TEST(FreeCamera3DEvent, FirstEventActivatesMouse) {
@@ -453,6 +460,8 @@ TEST(FreeCamera3DEvent, FirstEventActivatesMouse) {
 TEST(FreeCamera3DEvent, SecondEventRotatesByMouseDelta) {
   RendererStateGuard guard;
   CW::Renderer::FreeCamera3D camera(&renderer);
+  const float start_yaw = camera.yaw;
+  const float start_pitch = camera.pitch;
 
   camera.event(&renderer);
 
@@ -460,8 +469,8 @@ TEST(FreeCamera3DEvent, SecondEventRotatesByMouseDelta) {
   renderer.inputData.mouse_y = -10;
   camera.event(&renderer);
 
-  EXPECT_NEAR(camera.yaw, 1.0f, eps);
-  EXPECT_NEAR(camera.pitch, 1.0f, eps);
+  EXPECT_NEAR(camera.yaw, start_yaw + 1.0f, eps);
+  EXPECT_NEAR(camera.pitch, start_pitch + 1.0f, eps);
 };
 
 TEST(FreeCamera3DEvent, MovingMouseUpLooksUp) {
@@ -503,6 +512,8 @@ TEST(FreeCamera3DEvent, StoresLastMousePosition) {
 TEST(FreeCamera3DEvent, StillMouseDoesNotRotate) {
   RendererStateGuard guard;
   CW::Renderer::FreeCamera3D camera(&renderer);
+  const float start_yaw = camera.yaw;
+  const float start_pitch = camera.pitch;
 
   renderer.inputData.mouse_x = 100;
   renderer.inputData.mouse_y = 100;
@@ -510,8 +521,8 @@ TEST(FreeCamera3DEvent, StillMouseDoesNotRotate) {
   camera.event(&renderer);
   camera.event(&renderer);
 
-  EXPECT_FLOAT_EQ(camera.yaw, 0.0f);
-  EXPECT_FLOAT_EQ(camera.pitch, 0.0f);
+  EXPECT_FLOAT_EQ(camera.yaw, start_yaw);
+  EXPECT_FLOAT_EQ(camera.pitch, start_pitch);
 };
 
 TEST(FreeCamera3DEvent, RotationUpdatesDirection) {
@@ -546,6 +557,8 @@ TEST(FreeCamera3DResetMouse, DeactivatesMouse) {
 TEST(FreeCamera3DResetMouse, SkipsRotationOfNextEvent) {
   RendererStateGuard guard;
   CW::Renderer::FreeCamera3D camera(&renderer);
+  const float start_yaw = camera.yaw;
+  const float start_pitch = camera.pitch;
 
   camera.event(&renderer);
   camera.resetMouse();
@@ -554,13 +567,14 @@ TEST(FreeCamera3DResetMouse, SkipsRotationOfNextEvent) {
   renderer.inputData.mouse_y = 500;
   camera.event(&renderer);
 
-  EXPECT_FLOAT_EQ(camera.yaw, 0.0f);
-  EXPECT_FLOAT_EQ(camera.pitch, 0.0f);
+  EXPECT_FLOAT_EQ(camera.yaw, start_yaw);
+  EXPECT_FLOAT_EQ(camera.pitch, start_pitch);
 };
 
 TEST(FreeCamera3DResetMouse, RotationResumesAfterSkippedEvent) {
   RendererStateGuard guard;
   CW::Renderer::FreeCamera3D camera(&renderer);
+  const float start_yaw = camera.yaw;
 
   camera.event(&renderer);
   camera.resetMouse();
@@ -571,7 +585,7 @@ TEST(FreeCamera3DResetMouse, RotationResumesAfterSkippedEvent) {
   renderer.inputData.mouse_x = 510;
   camera.event(&renderer);
 
-  EXPECT_NEAR(camera.yaw, 1.0f, eps);
+  EXPECT_NEAR(camera.yaw, start_yaw + 1.0f, eps);
 };
 
 TEST(FreeCamera3DResetMouse, KeepsPositionAndDirection) {
